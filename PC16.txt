@@ -1,0 +1,74 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(MaterialApp(home: DrawingApp()));
+}
+
+class DrawingApp extends StatefulWidget {
+  @override
+  _DrawingAppState createState() => _DrawingAppState();
+}
+
+class _DrawingAppState extends State<DrawingApp> {
+  List<Offset?> points = [];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text("Simple Drawing App")),
+      body: GestureDetector(
+        onPanStart: (details) {
+          setState(() {
+            points.add(details.localPosition);
+          });
+        },
+        onPanUpdate: (details) {
+          setState(() {
+            points.add(details.localPosition);
+          });
+        },
+        onPanEnd: (details) {
+          setState(() {
+            points.add(null); // Separates strokes
+          });
+        },
+        child: CustomPaint(
+          size: Size.infinite,
+          painter: DrawingPainter(points: points),
+          child: Container(color: Colors.white), // White background
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        child: Icon(Icons.clear),
+        onPressed: () {
+          setState(() {
+            points.clear(); // Clear drawing
+          });
+        },
+      ),
+    );
+  }
+}
+
+class DrawingPainter extends CustomPainter {
+  final List<Offset?> points;
+
+  DrawingPainter({required this.points});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    Paint paint = Paint()
+      ..color = Colors.black
+      ..strokeWidth = 3.0
+      ..strokeCap = StrokeCap.round;
+
+    for (int i = 0; i < points.length - 1; i++) {
+      if (points[i] != null && points[i + 1] != null) {
+        canvas.drawLine(points[i]!, points[i + 1]!, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(DrawingPainter oldDelegate) => true;
+}
